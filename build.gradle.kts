@@ -15,11 +15,19 @@ repositories {
     mavenCentral()
 }
 
+val ktorVersion = "2.3.12"
+
 dependencies {
-    implementation("io.ktor:ktor-server-core-jvm:2.3.12")
-    implementation("io.ktor:ktor-server-netty-jvm:2.3.12")
-    implementation("io.ktor:ktor-server-content-negotiation-jvm:2.3.12")
+    implementation("io.ktor:ktor-server-core-jvm:$ktorVersion")
+    implementation("io.ktor:ktor-server-netty-jvm:$ktorVersion")
+    implementation("io.ktor:ktor-server-content-negotiation-jvm:$ktorVersion")
     implementation("ch.qos.logback:logback-classic:1.4.14")
+
+    // Ktor Client
+    implementation("io.ktor:ktor-client-core:$ktorVersion")
+    implementation("io.ktor:ktor-client-cio:$ktorVersion")
+    implementation("io.ktor:ktor-client-content-negotiation:$ktorVersion")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:$ktorVersion")
 
     // PostgreSQL and HikariCP
     implementation("org.postgresql:postgresql:42.7.3")
@@ -35,11 +43,10 @@ dependencies {
     implementation("io.insert-koin:koin-logger-slf4j:3.5.6")
 
     // Serialization for REST API
-    implementation("io.ktor:ktor-server-content-negotiation-jvm:2.3.8")
-    implementation("io.ktor:ktor-serialization-kotlinx-json-jvm:2.3.8")
+    implementation("io.ktor:ktor-serialization-kotlinx-json-jvm:$ktorVersion")
 
     // WebSockets
-    implementation("io.ktor:ktor-server-websockets:2.3.8")
+    implementation("io.ktor:ktor-server-websockets:$ktorVersion")
 }
 
 java {

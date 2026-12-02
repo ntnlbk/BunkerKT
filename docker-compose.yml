@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   postgres_db:
     image: postgres:16-alpine
@@ -36,7 +34,6 @@ services:
   app:
     build: .
     container_name: bunker_app
-    restart: always
     ports:
       - "8080:8080"
     environment:
@@ -45,6 +42,7 @@ services:
       - DB_NAME=bunker_db
       - DB_USER=root
       - DB_PASSWORD=root
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
     depends_on:
       postgres_db:
         condition: service_healthy

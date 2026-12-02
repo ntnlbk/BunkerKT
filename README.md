@@ -42,5 +42,25 @@ SELECT * FROM hobby;
 cloudflared tunnel --url http://localhost:8080
 ```
 
+## Local Ollama model
+- Start Ollama
+```
+ollama serve
+```
+
+- Downloaded models list
+```
+ollama list
+```
+
+- Download model
+```
+ollama pull qwen2.5:14b
+```
+
+- Remove model
+```
+ollama rm qwen2.5:14b
+```
 
 
