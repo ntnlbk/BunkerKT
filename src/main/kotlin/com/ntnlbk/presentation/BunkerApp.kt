@@ -20,6 +20,7 @@ import com.ntnlbk.domain.usecase.game.StartVotingUseCase
 import com.ntnlbk.domain.usecase.player.MixTraitForPlayersUseCase
 import com.ntnlbk.domain.usecase.player.VoteAgainstUseCase
 import com.ntnlbk.plugins.configureWebSockets
+import com.ntnlbk.presentation.dto.mapper.EndGameWsDTOMapper
 import com.ntnlbk.presentation.dto.mapper.GameDTOMapper
 import com.ntnlbk.presentation.dto.mapper.UserDTOMapper
 import com.ntnlbk.presentation.dto.websocket.WebSocketManager
@@ -33,6 +34,7 @@ import io.ktor.server.netty.*
 import io.ktor.server.routing.*
 import org.koin.ktor.ext.inject
 import org.koin.ktor.plugin.Koin
+import java.io.File
 
 fun main() {
     println("Hello World!")
@@ -63,12 +65,14 @@ fun Application.configureRouting() {
     val setStringAsTraitForPlayerUseCase by inject<SetStringAsTraitForPlayerUseCase>()
     val mixTraitForPlayersUseCase by inject<MixTraitForPlayersUseCase>()
     val endGameUseCase by inject<EndGameUseCase>()
+    val endGameWsDTOMapper by inject<EndGameWsDTOMapper>()
 
     routing {
         staticResources("/", "static") {
             default("index.html")
             println("Hello World!")
         }
+        staticFiles("/portraits", File("storage/portraits").apply { mkdirs() })
         roomRouting(createRoomUseCase, getRoomUseCase, addUserToRoomUseCase, mapper, webSocketManager, startGameUseCase)
         gameGeneralRouting(
             webSocketManager,
@@ -82,7 +86,8 @@ fun Application.configureRouting() {
             setRandomTraitForPlayerUseCase,
             setStringAsTraitForPlayerUseCase,
             mixTraitForPlayersUseCase,
-            endGameUseCase
+            endGameUseCase,
+            endGameWsDTOMapper
         )
     }
 }

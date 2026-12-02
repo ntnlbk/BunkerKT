@@ -1,6 +1,7 @@
 package com.ntnlbk.di
 
 
+import com.ntnlbk.presentation.dto.mapper.EndGameWsDTOMapper
 import com.ntnlbk.presentation.dto.mapper.GameDTOMapper
 import com.ntnlbk.presentation.dto.mapper.UserDTOMapper
 import com.ntnlbk.presentation.dto.websocket.WebSocketManager
@@ -13,4 +14,6 @@ val presentationModule = module {
     single { WebSocketManager() }
 
     factory { GameDTOMapper() }
+
+    factory { EndGameWsDTOMapper() }
 }

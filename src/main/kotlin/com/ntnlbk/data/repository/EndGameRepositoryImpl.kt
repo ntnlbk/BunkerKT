@@ -5,15 +5,13 @@ import com.ntnlbk.data.aioutput.Language
 import com.ntnlbk.data.aioutput.PromptBuilder
 import com.ntnlbk.data.aioutput.createEndGameFormatSchema
 import com.ntnlbk.data.aioutput.model.EndGameDTO
-import com.ntnlbk.data.aioutput.model.Prompt
 import com.ntnlbk.data.drawthings.DrawThingsConnector
 import com.ntnlbk.data.drawthings.ImagePromptBuilder
 import com.ntnlbk.data.ollama.OllamaConnector
 import com.ntnlbk.domain.model.endgame.EndGame
 import com.ntnlbk.domain.model.endgame.EndGameContext
+import com.ntnlbk.domain.model.endgame.withSurvivorArt
 import com.ntnlbk.domain.repository.EndGameRepository
-import io.ktor.server.config.configLoaders
-import org.jetbrains.exposed.sql.Database
 import java.io.File
 
 class EndGameRepositoryImpl(
@@ -38,7 +36,7 @@ class EndGameRepositoryImpl(
             userPrompt = prompt.userPrompt,
             schema = jsonOutputSchema,
         )
-        val endGame = mapper.mapEndGameDTOToEndGameEventDomainModel(result)
+        var endGame = mapper.mapEndGameDTOToEndGameEventDomainModel(result)
         println("Выживших: ${endGame.survivors.size}\n")
         println("Событий в бункере: ${endGame.bunkerPart.events.size}\n")
         println("Событий на поверхности: ${endGame.outsidePart?.events?.size ?: "никто не вышел"}\n")
@@ -54,7 +52,8 @@ class EndGameRepositoryImpl(
             println("${it.playerName}: ${it.description} ; ${it.epilogue}")
         }
 
-        if(context.generateArts){
+        if (context.generateArts) {
+            val portraitsDir = File("storage/portraits").apply { mkdirs() }
             context.players.forEach {
                 println("starting generating images for players")
                 val ollamaPrompt = imagePromptBuilder.build(it)
@@ -72,13 +71,19 @@ class EndGameRepositoryImpl(
                     steps = 20,
                     cfgScale = 5.0,
                 )
-                val outFile = File("${it.nickname}.png")
+
+                val safeNickname = it.nickname.replace(Regex("[^a-zA-Z0-9а-яА-Я_-]"), "_")
+                val fileName = "${safeNickname}_${System.currentTimeMillis()}.png"
+                val outFile = File(portraitsDir, fileName)
                 outFile.writeBytes(pngBytes)
-                println("Сохранено: ${outFile.absolutePath} (${pngBytes.size} байт)")
+
+                val publicUrl = "/portraits/$fileName"
+                endGame = endGame.withSurvivorArt(it.nickname, publicUrl)
             }
+
         }
 
-        TODO("Not yet implemented AI INTEGRATION")
+        return endGame
     }
 
 }

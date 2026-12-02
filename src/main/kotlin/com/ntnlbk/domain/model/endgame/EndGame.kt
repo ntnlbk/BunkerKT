@@ -5,3 +5,14 @@ data class EndGame(
     val bunkerPart: EndGamePart,
     val outsidePart: EndGamePart?,
 )
+
+fun EndGame.withSurvivorArt(playerName: String, artUrl: String?): EndGame =
+    copy(
+        survivors = survivors.map { survivor ->
+            if (survivor.playerName == playerName) {
+                survivor.copy(artUrl = artUrl)
+            } else {
+                survivor
+            }
+        }
+    )

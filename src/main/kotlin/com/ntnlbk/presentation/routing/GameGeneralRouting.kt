@@ -11,6 +11,7 @@ import com.ntnlbk.domain.usecase.player.SetTraitIsOpenUseCase
 import com.ntnlbk.domain.usecase.game.StartVotingUseCase
 import com.ntnlbk.domain.usecase.player.MixTraitForPlayersUseCase
 import com.ntnlbk.domain.usecase.player.VoteAgainstUseCase
+import com.ntnlbk.presentation.dto.mapper.EndGameWsDTOMapper
 import com.ntnlbk.presentation.dto.mapper.GameDTOMapper
 import com.ntnlbk.presentation.dto.websocket.ClientMessage
 import com.ntnlbk.presentation.dto.websocket.ServerMessage
@@ -33,7 +34,8 @@ fun Route.gameGeneralRouting(
     setRandomTraitForPlayerUseCase: SetRandomTraitForPlayerUseCase,
     setStringAsTraitForPlayerUseCase: SetStringAsTraitForPlayerUseCase,
     mixTraitForPlayersUseCase: MixTraitForPlayersUseCase,
-    endGameUseCase: EndGameUseCase
+    endGameUseCase: EndGameUseCase,
+    endGameWsDTOMapper: EndGameWsDTOMapper
 ) {
 
     val webSocketJson = Json {
@@ -182,10 +184,14 @@ fun Route.gameGeneralRouting(
                             wsManager.broadcast(roomCode, response)
                         }
 
-                        is ClientMessage.EndGame -> {
+                        is ClientMessage.EndGameGenerate -> {
                             val room = getRoomUseCase(roomCode)
                                 ?: throw IllegalArgumentException("Unknown room code $roomCode")
                             val final = endGameUseCase(room.roomState as RoomState.Game, true)
+                            val response: ServerMessage = EndGameGeneratedDraft(
+                                endGameWsDTOMapper.mapEndGameDomainToEndGameWsDTO(final)
+                            )
+                            wsManager.broadcast(roomCode, response)
                         }
                     }
                 }

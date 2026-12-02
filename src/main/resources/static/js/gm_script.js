@@ -525,12 +525,21 @@ function initWebSocket() {
     };
 
     ws.onmessage = (event) => {
+        console.log('WS RAW:', event.data);
         const data = JSON.parse(event.data);
+        console.log('WS PARSED:', data);
         if (data.type === "GAME_STATE") {
             if (data.gameState) {
                 gameState = data.gameState;
                 sessionStorage.setItem('gameState', JSON.stringify(gameState));
                 renderGmState(gameState);
+            }
+        }
+        if (data.type === "ENDGAME_GENERATED_DRAFT") {
+            if (data.endGame) {
+                endgameDraft = normalizeEndGameWsDTO(data.endGame);
+                renderEndgameDraft(endgameDraft);
+                switchRightTab('endgame');
             }
         }
     };
@@ -571,7 +580,7 @@ function endVoting() {
 
 function endGame(generateArts) {
     const message = {
-        type: "ENDGAME",
+        type: "ENDGAME_GENERATE",
         generateArts: generateArts
     }
     ws.send(JSON.stringify(message))
@@ -677,6 +686,221 @@ function setStringAsTraitValueForPlayer() {
 
     ws.send(JSON.stringify(message));
     valueInput.value = '';
+}
+
+let endgameDraft = null;
+let activeRightTab = 'dossiers';
+
+function switchRightTab(tab) {
+    activeRightTab = tab;
+    const isDossiers = tab === 'dossiers';
+
+    const playersGrid = document.getElementById('playersGrid');
+    const endgameView = document.getElementById('endgameDraftView');
+    const tabDossiersBtn = document.getElementById('tabDossiersBtn');
+    const tabEndgameBtn = document.getElementById('tabEndgameBtn');
+    const metaLabel = document.getElementById('rightPanelMeta');
+
+    if (playersGrid) playersGrid.classList.toggle('hidden', !isDossiers);
+    if (endgameView) endgameView.classList.toggle('hidden', isDossiers);
+
+    if (tabDossiersBtn) {
+        tabDossiersBtn.className = isDossiers
+            ? 'px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wide bg-amber-500 text-slate-950 transition-colors flex items-center space-x-1.5'
+            : 'px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wide bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-700 transition-colors flex items-center space-x-1.5';
+    }
+
+    if (tabEndgameBtn) {
+        tabEndgameBtn.className = !isDossiers
+            ? 'px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wide bg-amber-500 text-slate-950 transition-colors flex items-center space-x-1.5'
+            : 'px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wide bg-slate-950 hover:bg-slate-800 text-slate-300 border border-slate-700 transition-colors flex items-center space-x-1.5';
+    }
+
+    if (metaLabel) {
+        metaLabel.innerText = isDossiers ? '12 Slots' : 'Draft Editor';
+    }
+}
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function resolveArtSrc(artUrl) {
+    if (!artUrl || typeof artUrl !== 'string') return null;
+    const trimmed = artUrl.trim();
+    if (!trimmed) return null;
+    if (
+        trimmed.startsWith('http://') ||
+        trimmed.startsWith('https://') ||
+        trimmed.startsWith('/') ||
+        trimmed.startsWith('file://')
+    ) {
+        return trimmed;
+    }
+    if (/^[a-zA-Z]:\\/.test(trimmed)) {
+        return `file:///${trimmed.replace(/\\/g, '/')}`;
+    }
+    return `file://${trimmed}`;
+}
+
+function normalizeEndGameWsDTO(raw) {
+    if (!raw) return null;
+    return {
+        survivors: Array.isArray(raw.survivors)
+            ? raw.survivors.map(s => ({
+                playerName: String(s.playerName ?? ''),
+                description: String(s.description ?? ''),
+                epilogue: String(s.epilogue ?? ''),
+                artUrl: s.artUrl ?? null,
+            }))
+            : [],
+        bunkerPart: {
+            events: Array.isArray(raw.bunkerPart?.events)
+                ? raw.bunkerPart.events.map(ev => ({
+                    title: String(ev.title ?? ''),
+                    eventDescription: String(ev.eventDescription ?? ''),
+                }))
+                : [],
+        },
+        outsidePart: raw.outsidePart
+            ? {
+                events: Array.isArray(raw.outsidePart.events)
+                    ? raw.outsidePart.events.map(ev => ({
+                        title: String(ev.title ?? ''),
+                        eventDescription: String(ev.eventDescription ?? ''),
+                    }))
+                    : [],
+            }
+            : null,
+    };
+}
+
+function renderPartEvents(containerId, countId, partObj, partField) {
+    const container = document.getElementById(containerId);
+    const countEl = document.getElementById(countId);
+    if (!container) return;
+
+    const events = partObj?.events;
+    if (!Array.isArray(events)) {
+        if (countEl) countEl.innerText = 'null';
+        container.innerHTML = `<div class="text-xs text-slate-500 italic py-1">${partField} is null.</div>`;
+        return;
+    }
+
+    if (countEl) countEl.innerText = `${events.length} events`;
+
+    container.innerHTML = events.map((ev, index) => `
+        <div class="bg-slate-900 border border-slate-800 rounded p-2 space-y-1.5">
+            <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold text-amber-500 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 rounded shrink-0">#${index + 1}</span>
+                <input type="text"
+                       value="${escapeHtml(ev.title)}"
+                       data-part="${partField}"
+                       data-index="${index}"
+                       data-field="title"
+                       placeholder="Event title..."
+                       class="flex-1 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-bold text-amber-200 focus:outline-none focus:border-amber-500 font-sans">
+            </div>
+            <textarea rows="2"
+                      data-part="${partField}"
+                      data-index="${index}"
+                      data-field="eventDescription"
+                      placeholder="Event description..."
+                      class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200 leading-snug focus:outline-none focus:border-amber-500 resize-y font-sans">${escapeHtml(ev.eventDescription)}</textarea>
+        </div>
+    `).join('');
+
+    container.querySelectorAll('input[data-part], textarea[data-part]').forEach(input => {
+        input.addEventListener('input', () => {
+            if (!endgameDraft) return;
+            const pName = input.getAttribute('data-part');
+            const idx = Number(input.getAttribute('data-index'));
+            const field = input.getAttribute('data-field');
+            const targetPart = pName === 'outsidePart' ? endgameDraft.outsidePart : endgameDraft.bunkerPart;
+            if (targetPart?.events?.[idx]) {
+                targetPart.events[idx][field] = input.value;
+            }
+        });
+    });
+}
+
+function renderEndgameDraft(draft) {
+    const emptyEl = document.getElementById('endgameEmptyState');
+    const contentEl = document.getElementById('endgameDraftContent');
+    const badgeEl = document.getElementById('endgameDraftBadge');
+
+    if (!draft) {
+        if (emptyEl) emptyEl.classList.remove('hidden');
+        if (contentEl) contentEl.classList.add('hidden');
+        if (badgeEl) badgeEl.classList.add('hidden');
+        return;
+    }
+
+    if (emptyEl) emptyEl.classList.add('hidden');
+    if (contentEl) contentEl.classList.remove('hidden');
+    if (badgeEl) badgeEl.classList.remove('hidden');
+
+    const survivorsCountEl = document.getElementById('draftSurvivorsCount');
+    const survivorsListEl = document.getElementById('draftSurvivorsList');
+    if (survivorsCountEl) survivorsCountEl.innerText = `${draft.survivors.length}`;
+
+    if (survivorsListEl) {
+        survivorsListEl.innerHTML = draft.survivors.map((survivor, index) => {
+            const imgSrc = resolveArtSrc(survivor.artUrl);
+            const artHtml = imgSrc
+                ? `<img src="${escapeHtml(imgSrc)}"
+                        alt="${escapeHtml(survivor.playerName)}"
+                        onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                        class="w-16 h-16 rounded object-cover border border-amber-500/40 shrink-0 bg-slate-950">
+                   <div class="hidden w-16 h-16 rounded border border-slate-700 bg-slate-950 flex items-center justify-center text-slate-500 text-[10px] shrink-0">No img</div>`
+                : `<div class="w-16 h-16 rounded border border-slate-800 bg-slate-950 flex items-center justify-center text-slate-600 text-[10px] shrink-0">No art</div>`;
+
+            return `
+                <div class="bg-slate-900 border border-slate-800 rounded p-2 flex items-start gap-2.5">
+                    ${artHtml}
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-amber-400 truncate">${escapeHtml(survivor.playerName)}</span>
+                            <span class="text-[10px] text-slate-500 shrink-0">${survivor.artUrl ? 'ART' : 'NO ART'}</span>
+                        </div>
+                        <input type="text"
+                               value="${escapeHtml(survivor.description)}"
+                               data-survivor-index="${index}"
+                               data-field="description"
+                               placeholder="Description..."
+                               class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200 focus:outline-none focus:border-amber-500 font-sans">
+                        <textarea rows="2"
+                                  data-survivor-index="${index}"
+                                  data-field="epilogue"
+                                  placeholder="Epilogue..."
+                                  class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-slate-200 leading-snug focus:outline-none focus:border-amber-500 resize-y font-sans">${escapeHtml(survivor.epilogue)}</textarea>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        survivorsListEl.querySelectorAll('input[data-survivor-index], textarea[data-survivor-index]').forEach(input => {
+            input.addEventListener('input', () => {
+                if (!endgameDraft) return;
+                const idx = Number(input.getAttribute('data-survivor-index'));
+                const field = input.getAttribute('data-field');
+                if (endgameDraft.survivors[idx]) {
+                    endgameDraft.survivors[idx][field] = input.value;
+                }
+            });
+        });
+    }
+
+    renderPartEvents('draftBunkerEventsList', 'draftBunkerEventsCount', draft.bunkerPart, 'bunkerPart');
+    renderPartEvents('draftOutsideEventsList', 'draftOutsideEventsCount', draft.outsidePart, 'outsidePart');
+}
+
+function approveEndgameDraft() {
+    // Заглушка: логику отправки утверждённого EndGameWsDTO добавим на следующем шаге
 }
 
 initWebSocket();
