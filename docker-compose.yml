@@ -43,6 +43,7 @@ services:
       - DB_USER=root
       - DB_PASSWORD=root
       - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - DRAW_THINGS_BASE_URL=http://host.docker.internal:7860
     depends_on:
       postgres_db:
         condition: service_healthy

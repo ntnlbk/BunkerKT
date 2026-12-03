@@ -989,7 +989,52 @@ function approveEndgameDraft() {
 let endgamePresentation = null;
 
 function showSlide(slideType, slideIndex) {
-    // TODO: логику показа выбранного слайда всем игрокам через WebSocket добавим позже
+    if (!endgamePresentation) {
+        console.warn('Endgame presentation is not loaded yet');
+        return;
+    }
+
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+        alert('WebSocket connection is not open.');
+        return;
+    }
+
+    if (slideType === 'text') {
+        const slide = endgamePresentation.textSlides?.[slideIndex];
+        if (!slide) {
+            console.warn('Text slide not found at index:', slideIndex);
+            return;
+        }
+
+        const message = {
+            type: 'SHOW_ENDGAME_TEXT_SLIDE',
+            slide: {
+                title: slide.title,
+                description: slide.description,
+            },
+        };
+        ws.send(JSON.stringify(message));
+        return;
+    }
+
+    if (slideType === 'image') {
+        const slide = endgamePresentation.imgSlides?.[slideIndex];
+        if (!slide) {
+            console.warn('Image slide not found at index:', slideIndex);
+            return;
+        }
+
+        const message = {
+            type: 'SHOW_ENDGAME_IMAGE_SLIDE',
+            slide: {
+                imageURL: slide.imageURL ?? null,
+                name: slide.name,
+                description: slide.description,
+                epilogue: slide.epilogue,
+            },
+        };
+        ws.send(JSON.stringify(message));
+    }
 }
 
 function renderEndgamePresentation(presentation) {

@@ -32,7 +32,10 @@ class DrawThingsConnector {
             socketTimeoutMillis = 180_000
         }
     }
-    private val baseUrl: String = "http://localhost:7860"
+
+    private val baseUrl = System.getenv("DRAW_THINGS_BASE_URL")
+        ?: "http://localhost:7860"
+
 
     suspend fun txt2Img(
         prompt: String,

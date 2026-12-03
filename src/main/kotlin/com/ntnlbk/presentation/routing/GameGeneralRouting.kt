@@ -208,6 +208,15 @@ fun Route.gameGeneralRouting(
                             )
                             wsManager.broadcast(roomCode, response)
                         }
+                        is ClientMessage.ShowEndGameTextSlide -> {
+                            val msg: ServerMessage = EndGameTextSlide(clientMessage.slide)
+                            wsManager.broadcast(roomCode, msg)
+                        }
+
+                        is ClientMessage.ShowEndGameImageSlide -> {
+                            val msg: ServerMessage = EndGameImageSlide(clientMessage.slide)
+                            wsManager.broadcast(roomCode, msg)
+                        }
                     }
                 }
             }

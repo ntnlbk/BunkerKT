@@ -241,17 +241,175 @@ function initWebSocket() {
     ws.onmessage = (event) => {
         const data = JSON.parse(event.data);
         if (data.type === "GAME_STATE") {
+            hideEndgameOverlay();
             if (data.gameState) {
                 gameState = data.gameState;
                 sessionStorage.setItem('gameState', JSON.stringify(gameState));
                 renderGameState(gameState);
             }
+        } else if (data.type === "ENDGAME_TEXT_SLIDE") {
+            renderEndgameTextSlide(data.slide);
+        } else if (data.type === "ENDGAME_IMAGE_SLIDE") {
+            renderEndgameImageSlide(data.slide);
         }
     };
 
     ws.onclose = () => setTimeout(initWebSocket, 2000);
 }
+let endgameTransitionTimer = null;
+let endgameSequenceToken = 0;
 
+function escapeSpectatorHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function resolveSpectatorArtUrl(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== 'string') return null;
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return null;
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('/')) {
+        return trimmed;
+    }
+    return `/${trimmed.replace(/^\/+/, '')}`;
+}
+
+function hideEndgameOverlay() {
+    if (endgameTransitionTimer) {
+        clearTimeout(endgameTransitionTimer);
+        endgameTransitionTimer = null;
+    }
+    endgameSequenceToken += 1;
+
+    const overlay = document.getElementById('endgameStageOverlay');
+    const cardEl = document.getElementById('endgameSlideCard');
+    if (overlay) {
+        overlay.classList.add('hidden');
+    }
+    if (cardEl) {
+        cardEl.classList.remove('endgame-slide-leave', 'endgame-slide-enter');
+        cardEl.innerHTML = '';
+    }
+}
+
+function presentEndgameSlide(tagText, innerHtml) {
+    const overlay = document.getElementById('endgameStageOverlay');
+    const tagEl = document.getElementById('endgameSlideTypeTag');
+    const cardEl = document.getElementById('endgameSlideCard');
+    if (!overlay || !cardEl) return;
+
+    if (endgameTransitionTimer) {
+        clearTimeout(endgameTransitionTimer);
+        endgameTransitionTimer = null;
+    }
+
+    const token = ++endgameSequenceToken;
+    const isAlreadyVisible = !overlay.classList.contains('hidden') && cardEl.innerHTML.trim() !== '';
+
+    const mountNewSlide = () => {
+        if (token !== endgameSequenceToken) return;
+        if (tagEl) tagEl.textContent = tagText;
+        overlay.classList.remove('hidden');
+
+        cardEl.classList.remove('endgame-slide-leave', 'endgame-slide-enter');
+        cardEl.innerHTML = innerHtml;
+        void cardEl.offsetWidth;
+        cardEl.classList.add('endgame-slide-enter');
+    };
+
+    if (!isAlreadyVisible) {
+        mountNewSlide();
+        return;
+    }
+
+    cardEl.classList.remove('endgame-slide-enter');
+    cardEl.classList.add('endgame-slide-leave');
+
+    endgameTransitionTimer = setTimeout(() => {
+        mountNewSlide();
+    }, 260);
+}
+
+function renderEndgameTextSlide(slide) {
+    if (!slide) return;
+    const title = escapeSpectatorHtml(slide.title);
+    const description = escapeSpectatorHtml(slide.description);
+
+    presentEndgameSlide(
+        'CHRONICLE',
+        `
+        <div class="max-w-3xl mx-auto text-center sm:text-left space-y-4 sm:space-y-5 py-2 sm:py-4">
+            <div class="endgame-stagger-1 text-[11px] uppercase tracking-[0.28em] text-emerald-400/80 font-mono">
+                // ARCHIVE RECORD
+            </div>
+            <h2 class="endgame-stagger-1 text-2xl sm:text-4xl font-bold text-amber-300 tracking-wide leading-tight">
+                ${title}
+            </h2>
+            <div class="endgame-stagger-2 h-px w-24 bg-gradient-to-r from-emerald-500/70 via-amber-400/50 to-transparent mx-auto sm:mx-0"></div>
+            <p class="endgame-stagger-3 text-sm sm:text-lg text-slate-200 leading-relaxed whitespace-pre-line font-sans">
+                ${description}
+            </p>
+        </div>
+        `
+    );
+}
+
+function renderEndgameImageSlide(slide) {
+    if (!slide) return;
+    const imgSrc = resolveSpectatorArtUrl(slide.imageURL);
+    const name = escapeSpectatorHtml(slide.name);
+    const description = escapeSpectatorHtml(slide.description);
+    const epilogue = escapeSpectatorHtml(slide.epilogue);
+
+    const portraitBlock = imgSrc
+        ? `
+        <div class="lg:col-span-5 flex flex-col items-center justify-center">
+            <div class="w-full max-w-[260px] sm:max-w-xs lg:max-w-full aspect-square rounded-xl overflow-hidden border-2 border-amber-500/50 bg-slate-950 shadow-[0_0_30px_rgba(245,158,11,0.2)]">
+                <img src="${escapeSpectatorHtml(imgSrc)}"
+                     alt="${name}"
+                     onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                     class="w-full h-full object-cover endgame-art-enter">
+                <div class="hidden w-full h-full flex items-center justify-center text-slate-500 text-xs">
+                    PORTRAIT UNAVAILABLE
+                </div>
+            </div>
+        </div>
+        `
+        : '';
+
+    const textColClass = imgSrc ? 'lg:col-span-7' : 'lg:col-span-12 max-w-3xl mx-auto';
+
+    presentEndgameSlide(
+        'SURVIVOR DOSSIER',
+        `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 items-center">
+            ${portraitBlock}
+            <div class="${textColClass} space-y-3 sm:space-y-4">
+                <div class="endgame-stagger-1 text-[11px] uppercase tracking-[0.24em] text-amber-400/80 font-mono">
+                    // FATE OF SURVIVOR
+                </div>
+                <h2 class="endgame-stagger-1 text-2xl sm:text-3xl font-bold text-white tracking-wide">
+                    ${name}
+                </h2>
+                <p class="endgame-stagger-2 text-xs sm:text-base text-emerald-300/90 font-medium leading-snug font-sans">
+                    ${description}
+                </p>
+                <div class="endgame-stagger-3 bg-slate-950/90 border border-slate-800 rounded-xl p-3 sm:p-4">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-400 mb-1.5 font-mono">
+                        Epilogue
+                    </span>
+                    <p class="text-xs sm:text-base text-slate-200 leading-relaxed whitespace-pre-line font-sans">
+                        ${epilogue}
+                    </p>
+                </div>
+            </div>
+        </div>
+        `
+    );
+}
 (function startWebSocketConnection() {
     initWebSocket();
 })();

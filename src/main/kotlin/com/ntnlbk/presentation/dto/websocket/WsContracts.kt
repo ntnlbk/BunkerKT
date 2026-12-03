@@ -4,6 +4,8 @@ import com.ntnlbk.domain.model.PlayerTraitName
 import com.ntnlbk.presentation.dto.model.GameStateDTO
 import com.ntnlbk.presentation.dto.model.endgame.EndGameWsDTO
 import com.ntnlbk.presentation.dto.model.endgame.slide.EndGamePresentation
+import com.ntnlbk.presentation.dto.model.endgame.slide.ImageSlide
+import com.ntnlbk.presentation.dto.model.endgame.slide.TextSlide
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -79,6 +81,17 @@ sealed interface ClientMessage {
     data class EndGameDraftApproved(
         val endGame: EndGameWsDTO
     ) : ClientMessage
+    @Serializable
+    @SerialName("SHOW_ENDGAME_TEXT_SLIDE")
+    data class ShowEndGameTextSlide(
+        val slide: TextSlide
+    ) : ClientMessage
+
+    @Serializable
+    @SerialName("SHOW_ENDGAME_IMAGE_SLIDE")
+    data class ShowEndGameImageSlide(
+        val slide: ImageSlide
+    ) : ClientMessage
 }
 
 @Serializable
@@ -102,6 +115,18 @@ sealed interface ServerMessage {
     @SerialName("ENDGAME_APPROVED")
     data class EndGameApproved(
         val presentation: EndGamePresentation
+    ) : ServerMessage
+
+    @Serializable
+    @SerialName("ENDGAME_TEXT_SLIDE")
+    data class EndGameTextSlide(
+        val slide: TextSlide
+    ) : ServerMessage
+
+    @Serializable
+    @SerialName("ENDGAME_IMAGE_SLIDE")
+    data class EndGameImageSlide(
+        val slide: ImageSlide
     ) : ServerMessage
 
 
