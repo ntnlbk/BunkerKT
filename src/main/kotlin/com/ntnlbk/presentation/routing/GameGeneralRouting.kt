@@ -1,18 +1,15 @@
 package com.ntnlbk.presentation.routing
 
 import com.ntnlbk.domain.model.RoomState
+import com.ntnlbk.domain.usecase.game.ApproveEndGameUseCase
 import com.ntnlbk.domain.usecase.game.EndGameUseCase
 import com.ntnlbk.domain.usecase.game.EndVotingUseCase
-import com.ntnlbk.domain.usecase.room.GetRoomUseCase
-import com.ntnlbk.domain.usecase.player.SetIsAliveTraitUseCase
-import com.ntnlbk.domain.usecase.player.SetRandomTraitForPlayerUseCase
-import com.ntnlbk.domain.usecase.player.SetStringAsTraitForPlayerUseCase
-import com.ntnlbk.domain.usecase.player.SetTraitIsOpenUseCase
 import com.ntnlbk.domain.usecase.game.StartVotingUseCase
-import com.ntnlbk.domain.usecase.player.MixTraitForPlayersUseCase
-import com.ntnlbk.domain.usecase.player.VoteAgainstUseCase
+import com.ntnlbk.domain.usecase.player.*
+import com.ntnlbk.domain.usecase.room.GetRoomUseCase
 import com.ntnlbk.presentation.dto.mapper.EndGameWsDTOMapper
 import com.ntnlbk.presentation.dto.mapper.GameDTOMapper
+import com.ntnlbk.presentation.dto.model.endgame.slide.EndGamePresentationSlidesBuilder
 import com.ntnlbk.presentation.dto.websocket.ClientMessage
 import com.ntnlbk.presentation.dto.websocket.ServerMessage
 import com.ntnlbk.presentation.dto.websocket.ServerMessage.*
@@ -35,7 +32,9 @@ fun Route.gameGeneralRouting(
     setStringAsTraitForPlayerUseCase: SetStringAsTraitForPlayerUseCase,
     mixTraitForPlayersUseCase: MixTraitForPlayersUseCase,
     endGameUseCase: EndGameUseCase,
-    endGameWsDTOMapper: EndGameWsDTOMapper
+    endGameWsDTOMapper: EndGameWsDTOMapper,
+    approveEndGameUseCase: ApproveEndGameUseCase,
+    endGamePresentationSlidesBuilder: EndGamePresentationSlidesBuilder
 ) {
 
     val webSocketJson = Json {
@@ -190,6 +189,22 @@ fun Route.gameGeneralRouting(
                             val final = endGameUseCase(room.roomState as RoomState.Game, true)
                             val response: ServerMessage = EndGameGeneratedDraft(
                                 endGameWsDTOMapper.mapEndGameDomainToEndGameWsDTO(final)
+                            )
+                            wsManager.broadcast(roomCode, response)
+                        }
+
+                        is ClientMessage.EndGameDraftApproved -> {
+                            val finalApproved = clientMessage.endGame
+                            val room = getRoomUseCase(roomCode)
+                                ?: throw IllegalArgumentException("Unknown room code $roomCode")
+                            val updatedRoomState = approveEndGameUseCase(
+                                room.roomState as RoomState.Game,
+                                endGameWsDTOMapper.mapEndGameWsDTOToDomain(finalApproved)
+                            )
+                            val response: ServerMessage = EndGameApproved(
+                                endGamePresentationSlidesBuilder.buildPresentationSlides(
+                                    updatedRoomState.approvedEndGame ?: throw Exception("Approved endgame not found")
+                                )
                             )
                             wsManager.broadcast(roomCode, response)
                         }

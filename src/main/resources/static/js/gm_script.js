@@ -542,6 +542,13 @@ function initWebSocket() {
                 switchRightTab('endgame');
             }
         }
+        if (data.type === "ENDGAME_APPROVED") {
+            if (data.presentation) {
+                endgamePresentation = data.presentation;
+                renderEndgamePresentation(endgamePresentation);
+                switchRightTab('endgame');
+            }
+        }
     };
 
     ws.onclose = () => setTimeout(initWebSocket, 2000);
@@ -899,8 +906,176 @@ function renderEndgameDraft(draft) {
     renderPartEvents('draftOutsideEventsList', 'draftOutsideEventsCount', draft.outsidePart, 'outsidePart');
 }
 
+function collectEditedEndGameFromDom() {
+    if (!endgameDraft) {
+        return null;
+    }
+
+    const updatedSurvivors = endgameDraft.survivors.map((survivor, index) => {
+        const descEl = document.querySelector(
+            `#draftSurvivorsList [data-survivor-index="${index}"][data-field="description"]`
+        );
+        const epilogueEl = document.querySelector(
+            `#draftSurvivorsList [data-survivor-index="${index}"][data-field="epilogue"]`
+        );
+
+        return {
+            playerName: survivor.playerName,
+            description: descEl ? descEl.value : survivor.description,
+            epilogue: epilogueEl ? epilogueEl.value : survivor.epilogue,
+            artUrl: survivor.artUrl ?? null,
+        };
+    });
+
+    const collectEvents = (containerId, sourceEvents) => {
+        if (!Array.isArray(sourceEvents)) return null;
+        return sourceEvents.map((ev, index) => {
+            const titleEl = document.querySelector(
+                `#${containerId} [data-index="${index}"][data-field="title"]`
+            );
+            const descEl = document.querySelector(
+                `#${containerId} [data-index="${index}"][data-field="eventDescription"]`
+            );
+
+            return {
+                title: titleEl ? titleEl.value : ev.title,
+                eventDescription: descEl ? descEl.value : ev.eventDescription,
+            };
+        });
+    };
+
+    const bunkerEvents = collectEvents('draftBunkerEventsList', endgameDraft.bunkerPart?.events) ?? [];
+    const outsideEvents = endgameDraft.outsidePart
+        ? collectEvents('draftOutsideEventsList', endgameDraft.outsidePart.events)
+        : null;
+
+    return {
+        survivors: updatedSurvivors,
+        bunkerPart: {
+            events: bunkerEvents,
+        },
+        outsidePart: outsideEvents !== null
+            ? { events: outsideEvents }
+            : null,
+    };
+}
+
 function approveEndgameDraft() {
-    // Заглушка: логику отправки утверждённого EndGameWsDTO добавим на следующем шаге
+    if (!endgameDraft) {
+        alert('No endgame draft to approve.');
+        return;
+    }
+
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+        alert('WebSocket connection is not open.');
+        return;
+    }
+
+    const collectedEndGame = collectEditedEndGameFromDom();
+    if (!collectedEndGame) {
+        return;
+    }
+
+    endgameDraft = collectedEndGame;
+
+    const payload = {
+        type: 'ENDGAME_DRAFT_APPROVED',
+        endGame: collectedEndGame,
+    };
+
+    ws.send(JSON.stringify(payload));
+}
+
+let endgamePresentation = null;
+
+function showSlide(slideType, slideIndex) {
+    // TODO: логику показа выбранного слайда всем игрокам через WebSocket добавим позже
+}
+
+function renderEndgamePresentation(presentation) {
+    const draftContentEl = document.getElementById('endgameDraftContent');
+    const emptyEl = document.getElementById('endgameEmptyState');
+    const presViewEl = document.getElementById('endgamePresentationView');
+    const totalBadgeEl = document.getElementById('presentationTotalBadge');
+    const textCountEl = document.getElementById('textSlidesCount');
+    const imgCountEl = document.getElementById('imgSlidesCount');
+    const textListEl = document.getElementById('textSlidesList');
+    const imgListEl = document.getElementById('imgSlidesList');
+
+    if (!presentation) {
+        if (presViewEl) presViewEl.classList.add('hidden');
+        return;
+    }
+
+    if (emptyEl) emptyEl.classList.add('hidden');
+    if (draftContentEl) draftContentEl.classList.add('hidden');
+    if (presViewEl) presViewEl.classList.remove('hidden');
+
+    const textSlides = Array.isArray(presentation.textSlides) ? presentation.textSlides : [];
+    const imgSlides = Array.isArray(presentation.imgSlides) ? presentation.imgSlides : [];
+
+    if (totalBadgeEl) {
+        totalBadgeEl.innerText = `${textSlides.length + imgSlides.length} slides`;
+    }
+    if (textCountEl) textCountEl.innerText = `${textSlides.length}`;
+    if (imgCountEl) imgCountEl.innerText = `${imgSlides.length}`;
+
+    if (textListEl) {
+        textListEl.innerHTML = textSlides.length > 0
+            ? textSlides.map((slide, idx) => `
+                <div class="bg-slate-900 border border-slate-800 rounded p-2 flex items-start justify-between gap-2.5">
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-bold text-amber-500 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 rounded shrink-0">TXT #${idx + 1}</span>
+                            <span class="text-xs font-bold text-amber-200 truncate">${escapeHtml(slide.title)}</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-snug whitespace-pre-line font-sans">${escapeHtml(slide.description)}</p>
+                    </div>
+                    <button type="button"
+                            onclick="showSlide('text', ${idx})"
+                            class="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded text-[11px] shrink-0 transition-colors">
+                        Показать слайд
+                    </button>
+                </div>
+            `).join('')
+            : `<div class="text-xs text-slate-500 italic py-1">No text slides.</div>`;
+    }
+
+    if (imgListEl) {
+        imgListEl.innerHTML = imgSlides.length > 0
+            ? imgSlides.map((slide, idx) => {
+                const imgSrc = resolveArtSrc(slide.imageURL);
+                const artHtml = imgSrc
+                    ? `<img src="${escapeHtml(imgSrc)}"
+                            alt="${escapeHtml(slide.name)}"
+                            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                            class="w-16 h-16 rounded object-cover border border-amber-500/40 shrink-0 bg-slate-950">
+                       <div class="hidden w-16 h-16 rounded border border-slate-700 bg-slate-950 flex items-center justify-center text-slate-500 text-[10px] shrink-0">No img</div>`
+                    : `<div class="w-16 h-16 rounded border border-slate-800 bg-slate-950 flex items-center justify-center text-slate-600 text-[10px] shrink-0">No art</div>`;
+
+                return `
+                    <div class="bg-slate-900 border border-slate-800 rounded p-2 flex items-start justify-between gap-2.5">
+                        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                            ${artHtml}
+                            <div class="min-w-0 flex-1 space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-1.5 py-0.5 rounded shrink-0">IMG #${idx + 1}</span>
+                                    <span class="text-xs font-bold text-amber-300 truncate">${escapeHtml(slide.name)}</span>
+                                </div>
+                                <p class="text-xs text-slate-200 leading-snug font-sans">${escapeHtml(slide.description)}</p>
+                                <p class="text-[11px] text-slate-400 leading-snug whitespace-pre-line font-sans">${escapeHtml(slide.epilogue)}</p>
+                            </div>
+                        </div>
+                        <button type="button"
+                                onclick="showSlide('image', ${idx})"
+                                class="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded text-[11px] shrink-0 transition-colors">
+                            Показать слайд
+                        </button>
+                    </div>
+                `;
+            }).join('')
+            : `<div class="text-xs text-slate-500 italic py-1">No image slides.</div>`;
+    }
 }
 
 initWebSocket();

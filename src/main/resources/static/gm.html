@@ -395,6 +395,34 @@
                     <div id="draftOutsideEventsList" class="space-y-1.5"></div>
                 </section>
             </div>
+            <div id="endgamePresentationView" class="hidden space-y-3 pb-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-emerald-500/40 rounded-lg px-3 py-2">
+                    <div class="text-xs text-emerald-300 font-bold uppercase tracking-wide">
+                        <i class="fa-solid fa-tv mr-1.5"></i>Endgame Presentation — Slides Sequence
+                    </div>
+                    <span id="presentationTotalBadge" class="text-[10px] text-slate-400">0 slides</span>
+                </div>
+
+                <section class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5 space-y-2">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                        <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wide">
+                            <i class="fa-solid fa-align-left mr-1"></i> Text Slides (`textSlides`)
+                        </h3>
+                        <span id="textSlidesCount" class="text-[10px] text-slate-400">0</span>
+                    </div>
+                    <div id="textSlidesList" class="space-y-1.5"></div>
+                </section>
+
+                <section class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5 space-y-2">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-1.5">
+                        <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wide">
+                            <i class="fa-solid fa-image mr-1"></i> Image Slides (`imgSlides`)
+                        </h3>
+                        <span id="imgSlidesCount" class="text-[10px] text-slate-400">0</span>
+                    </div>
+                    <div id="imgSlidesList" class="grid grid-cols-1 xl:grid-cols-2 gap-2"></div>
+                </section>
+            </div>
         </div>
     </div>
 

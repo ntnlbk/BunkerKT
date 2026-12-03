@@ -68,4 +68,14 @@ class GameRepositoryImpl(
             )
         )
     }
+
+    override fun approveEndGame(
+        gameState: RoomState.Game,
+        approvedEndGame: EndGame
+    ): RoomState.Game {
+        val room = getRoomUseCase(gameState.code) ?: throw Exception("Room not found")
+        val updatedState = gameState.copy(approvedEndGame = approvedEndGame)
+        val updatedRoom = updateRoomUseCase(updatedState.code, room.copy(roomState = updatedState))
+        return updatedRoom.roomState as RoomState.Game
+    }
 }

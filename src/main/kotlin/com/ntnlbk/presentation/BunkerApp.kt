@@ -6,6 +6,7 @@ import com.ntnlbk.di.gameModule
 import com.ntnlbk.di.playerModule
 import com.ntnlbk.di.presentationModule
 import com.ntnlbk.di.roomModule
+import com.ntnlbk.domain.usecase.game.ApproveEndGameUseCase
 import com.ntnlbk.domain.usecase.game.EndGameUseCase
 import com.ntnlbk.domain.usecase.room.AddUserToRoomUseCase
 import com.ntnlbk.domain.usecase.room.CreateRoomUseCase
@@ -23,6 +24,7 @@ import com.ntnlbk.plugins.configureWebSockets
 import com.ntnlbk.presentation.dto.mapper.EndGameWsDTOMapper
 import com.ntnlbk.presentation.dto.mapper.GameDTOMapper
 import com.ntnlbk.presentation.dto.mapper.UserDTOMapper
+import com.ntnlbk.presentation.dto.model.endgame.slide.EndGamePresentationSlidesBuilder
 import com.ntnlbk.presentation.dto.websocket.WebSocketManager
 import com.ntnlbk.presentation.plugins.configureSerialization
 import com.ntnlbk.presentation.routing.gameGeneralRouting
@@ -66,6 +68,8 @@ fun Application.configureRouting() {
     val mixTraitForPlayersUseCase by inject<MixTraitForPlayersUseCase>()
     val endGameUseCase by inject<EndGameUseCase>()
     val endGameWsDTOMapper by inject<EndGameWsDTOMapper>()
+    val approveEndGameUseCase by inject<ApproveEndGameUseCase>()
+    val endGamePresentationSlidesBuilder by inject<EndGamePresentationSlidesBuilder>()
 
     routing {
         staticResources("/", "static") {
@@ -87,7 +91,9 @@ fun Application.configureRouting() {
             setStringAsTraitForPlayerUseCase,
             mixTraitForPlayersUseCase,
             endGameUseCase,
-            endGameWsDTOMapper
+            endGameWsDTOMapper,
+            approveEndGameUseCase,
+            endGamePresentationSlidesBuilder
         )
     }
 }

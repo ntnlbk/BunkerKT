@@ -63,7 +63,7 @@ class OllamaConnector() {
         userPrompt: String,
         schema: JsonObject,
         temperature: Double = 0.6,
-        think: Boolean = true,
+        think: Boolean = false,
     ): T {
         val rawContent = executeChat(
             systemPrompt = systemPrompt,

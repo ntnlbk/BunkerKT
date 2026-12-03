@@ -3,6 +3,7 @@ package com.ntnlbk.presentation.dto.websocket
 import com.ntnlbk.domain.model.PlayerTraitName
 import com.ntnlbk.presentation.dto.model.GameStateDTO
 import com.ntnlbk.presentation.dto.model.endgame.EndGameWsDTO
+import com.ntnlbk.presentation.dto.model.endgame.slide.EndGamePresentation
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -73,7 +74,11 @@ sealed interface ClientMessage {
         val generateArts: Boolean = true,
     ) : ClientMessage
 
-
+    @Serializable
+    @SerialName("ENDGAME_DRAFT_APPROVED")
+    data class EndGameDraftApproved(
+        val endGame: EndGameWsDTO
+    ) : ClientMessage
 }
 
 @Serializable
@@ -92,6 +97,11 @@ sealed interface ServerMessage {
     @SerialName("ENDGAME_GENERATED_DRAFT")
     data class EndGameGeneratedDraft(
         val endGame: EndGameWsDTO
+    ) : ServerMessage
+    @Serializable
+    @SerialName("ENDGAME_APPROVED")
+    data class EndGameApproved(
+        val presentation: EndGamePresentation
     ) : ServerMessage
 
 
