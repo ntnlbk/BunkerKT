@@ -1,30 +1,32 @@
 package com.ntnlbk.data.aioutput
 
+import com.ntnlbk.config.AppConfig
+import com.ntnlbk.config.GameLanguage
 import com.ntnlbk.data.aioutput.model.Prompt
 import com.ntnlbk.domain.model.endgame.EndGameContext
 
 class PromptBuilder {
-    fun createPrompt(language: Language, context: EndGameContext): Prompt {
+    fun createPrompt(context: EndGameContext): Prompt {
 
-        val systemPrompt = loadPromptFromResource(language)
-        val userPrompt = createUserPrompt(language, context)
+        val systemPrompt = loadPromptFromResource()
+        val userPrompt = createUserPrompt(context)
 
         return Prompt(
             systemPrompt = systemPrompt, userPrompt = userPrompt
         )
     }
 
-    private fun createUserPrompt(language: Language, context: EndGameContext): String {
+    private fun createUserPrompt(context: EndGameContext): String {
         val userPrompt = buildString {
-            appendCatastropheSection(language, context)
-            appendSurvivorsSection(language, context)
+            appendCatastropheSection(context)
+            appendSurvivorsSection(context)
         }
         return userPrompt
     }
 
-    private fun StringBuilder.appendCatastropheSection(language: Language, context: EndGameContext) {
-        when (language) {
-            Language.RUSSIAN -> {
+    private fun StringBuilder.appendCatastropheSection(context: EndGameContext) {
+        when (AppConfig.language) {
+            GameLanguage.RU -> {
                 appendLine(
                     "## Описание катастрофы и внешнего мира, количества выживших людей во всём мире, " +
                             "бункера (его размеры, особенности, снаряжение, доступное в бункере, количество пропитания, " +
@@ -35,7 +37,7 @@ class PromptBuilder {
                 appendLine("- Снаряжение бункера: ${context.bunkerInventory}")
             }
 
-            Language.ENGLISH -> {
+            GameLanguage.EN -> {
                 appendLine(
                     "## Description of the Catastrophe and Outside World, Global Survivor Count, " +
                             "and Bunker (Size, Features, Available Gear, Food Supplies, " +
@@ -48,9 +50,9 @@ class PromptBuilder {
         }
     }
 
-    private fun StringBuilder.appendSurvivorsSection(language: Language, context: EndGameContext) {
-        when (language) {
-            Language.RUSSIAN -> {
+    private fun StringBuilder.appendSurvivorsSection(context: EndGameContext) {
+        when (AppConfig.language) {
+            GameLanguage.RU -> {
                 appendLine(
                     "## Описание выживших игроков - это игроки, которые прошли в бункер и начинают выживать там." +
                             "У каждого игрока описан возраст, профессия, хобби, фобия, интересные факты, багаж," +
@@ -72,7 +74,7 @@ class PromptBuilder {
                 }
             }
 
-            Language.ENGLISH -> {
+            GameLanguage.EN -> {
                 appendLine(
                     "## Surviving Players Description — These are the players who entered the bunker and begin surviving inside." +
                             "Each player has a described age, profession, hobby, phobia, interesting facts, baggage," +
@@ -95,18 +97,14 @@ class PromptBuilder {
         }
     }
 
-    private fun loadPromptFromResource(language: Language): String {
-        val path = when (language) {
-            Language.RUSSIAN -> "prompts/endgame/system-ru.md"
-            Language.ENGLISH -> "prompts/endgame/system-en.md"
+    private fun loadPromptFromResource(): String {
+        val path = when (AppConfig.language) {
+            GameLanguage.RU -> "prompts/endgame/system-ru.md"
+            GameLanguage.EN -> "prompts/endgame/system-en.md"
         }
         val stream = javaClass.classLoader.getResourceAsStream(path) ?: error("Prompt resource not found: $path")
         return stream.bufferedReader(Charsets.UTF_8).use {
             it.readText().trim()
         }
     }
-}
-
-enum class Language {
-    RUSSIAN, ENGLISH
 }

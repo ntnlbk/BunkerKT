@@ -1,5 +1,6 @@
 package com.ntnlbk.presentation
 
+import com.ntnlbk.config.AppConfig
 import com.ntnlbk.di.dbModule
 import com.ntnlbk.di.endGameModule
 import com.ntnlbk.di.gameModule
@@ -71,10 +72,17 @@ fun Application.configureRouting() {
     val approveEndGameUseCase by inject<ApproveEndGameUseCase>()
     val endGamePresentationSlidesBuilder by inject<EndGamePresentationSlidesBuilder>()
 
+    val config = AppConfig.load()
+    println(
+        "AppConfig initialized: language=${config.language.code}, " +
+                "aiEndgameEnabled=${config.aiEndgameEnabled}, " +
+                "aiImagesEnabled=${config.aiImagesEnabled}, " +
+                "ollamaBaseUrl=${config.ollamaBaseUrl}"
+    )
+
     routing {
         staticResources("/", "static") {
             default("index.html")
-            println("Hello World!")
         }
         staticFiles("/portraits", File("storage/portraits").apply { mkdirs() })
         roomRouting(createRoomUseCase, getRoomUseCase, addUserToRoomUseCase, mapper, webSocketManager, startGameUseCase)

@@ -1,5 +1,6 @@
 package com.ntnlbk.presentation.routing
 
+import com.ntnlbk.config.AppConfig
 import com.ntnlbk.domain.model.RoomState
 import com.ntnlbk.domain.usecase.game.ApproveEndGameUseCase
 import com.ntnlbk.domain.usecase.game.EndGameUseCase
@@ -186,11 +187,15 @@ fun Route.gameGeneralRouting(
                         is ClientMessage.EndGameGenerate -> {
                             val room = getRoomUseCase(roomCode)
                                 ?: throw IllegalArgumentException("Unknown room code $roomCode")
-                            val final = endGameUseCase(room.roomState as RoomState.Game, true)
-                            val response: ServerMessage = EndGameGeneratedDraft(
-                                endGameWsDTOMapper.mapEndGameDomainToEndGameWsDTO(final)
-                            )
-                            wsManager.broadcast(roomCode, response)
+                            if (AppConfig.aiEndgameEnabled){
+                                val final = endGameUseCase(room.roomState as RoomState.Game, AppConfig.aiImagesEnabled)
+                                val response: ServerMessage = EndGameGeneratedDraft(
+                                    endGameWsDTOMapper.mapEndGameDomainToEndGameWsDTO(final)
+                                )
+                                wsManager.broadcast(roomCode, response)
+                            } else {
+                                println("AI generated endgame is disabled in ENV")
+                            }
                         }
 
                         is ClientMessage.EndGameDraftApproved -> {

@@ -25,6 +25,10 @@ services:
     depends_on:
       postgres_db:
         condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      GAME_LANGUAGE: ${GAME_LANGUAGE:-en}
     command: >
       bash -c "
         pip install --no-cache-dir psycopg2-binary &&
@@ -36,14 +40,22 @@ services:
     container_name: bunker_app
     ports:
       - "8080:8080"
+    env_file:
+      - .env
     environment:
-      - DB_HOST=postgres_db
-      - DB_PORT=5432
-      - DB_NAME=bunker_db
-      - DB_USER=root
-      - DB_PASSWORD=root
-      - OLLAMA_BASE_URL=http://host.docker.internal:11434
-      - DRAW_THINGS_BASE_URL=http://host.docker.internal:7860
+      GAME_LANGUAGE: ${GAME_LANGUAGE:-en}
+      AI_ENDGAME_ENABLED: ${AI_ENDGAME_ENABLED:-false}
+      AI_IMAGES_ENABLED: ${AI_IMAGES_ENABLED:-false}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-gemma4:31b}
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-32768}
+      OLLAMA_THINK: ${OLLAMA_THINK:-false}
+      DRAW_THINGS_BASE_URL: ${DRAW_THINGS_BASE_URL:-http://host.docker.internal:7860}
+      DB_HOST: postgres_db
+      DB_PORT: 5432
+      DB_NAME: bunker_db
+      DB_USER: root
+      DB_PASSWORD: root
     depends_on:
       postgres_db:
         condition: service_healthy

@@ -1,5 +1,6 @@
 package com.ntnlbk.data.drawthings
 
+import com.ntnlbk.config.AppConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.cio.CIO
@@ -33,8 +34,7 @@ class DrawThingsConnector {
         }
     }
 
-    private val baseUrl = System.getenv("DRAW_THINGS_BASE_URL")
-        ?: "http://localhost:7860"
+    private val baseUrl = AppConfig.drawThingsBaseUrl
 
 
     suspend fun txt2Img(

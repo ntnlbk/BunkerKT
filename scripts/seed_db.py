@@ -11,8 +11,26 @@ DB_CONFIG = {
     "port": 5432
 }
 
+from pathlib import Path
+
+
+def resolve_data_dir() -> str:
+    raw_lang = os.getenv("GAME_LANGUAGE", "en").strip().lower()
+    lang = raw_lang if raw_lang in {"ru", "en"} else "en"
+    print(f"{raw_lang}")
+    print(f"\n{lang}")
+    candidates = [
+        f"scripts/data-{lang}",
+        f"data-{lang}",
+    ]
+    for candidate in candidates:
+        if Path(candidate).exists():
+            return candidate
+
+    return f"scripts/data-{lang}"
+
 def seed_database():
-    data_dir = "scripts/data-ru"
+    data_dir = resolve_data_dir()
     
     if not os.path.exists(data_dir):
         print(f"Error: The directory '{data_dir}' does not exist.")

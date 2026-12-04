@@ -1,7 +1,6 @@
 package com.ntnlbk.data.repository
 
 import com.ntnlbk.data.aioutput.EndGameDTOMapper
-import com.ntnlbk.data.aioutput.Language
 import com.ntnlbk.data.aioutput.PromptBuilder
 import com.ntnlbk.data.aioutput.createEndGameFormatSchema
 import com.ntnlbk.data.aioutput.model.EndGameDTO
@@ -24,11 +23,9 @@ class EndGameRepositoryImpl(
 
 
     override suspend fun generateStory(context: EndGameContext): EndGame {
-
-
-        print("STARTED")
+        print("EndGame generation started")
         val jsonOutputSchema = createEndGameFormatSchema()
-        val prompt = promptBuilder.createPrompt(Language.RUSSIAN, context)
+        val prompt = promptBuilder.createPrompt(context)
         println(prompt.systemPrompt)
         println(prompt.userPrompt)
         val result = ollamaConnector.chatStructured<EndGameDTO>(
@@ -37,14 +34,9 @@ class EndGameRepositoryImpl(
             schema = jsonOutputSchema,
         )
         var endGame = mapper.mapEndGameDTOToEndGameEventDomainModel(result)
-        println("Выживших: ${endGame.survivors.size}\n")
-        println("Событий в бункере: ${endGame.bunkerPart.events.size}\n")
-        println("Событий на поверхности: ${endGame.outsidePart?.events?.size ?: "никто не вышел"}\n")
-
         endGame.bunkerPart.events.forEach {
             println("${it.title}: ${it.eventDescription}")
         }
-
         endGame.outsidePart?.events?.forEach {
             println("${it.title}: ${it.eventDescription}")
         }
@@ -55,14 +47,13 @@ class EndGameRepositoryImpl(
         if (context.generateArts) {
             val portraitsDir = File("storage/portraits").apply { mkdirs() }
             context.players.forEach {
-                println("starting generating images for players")
+                println("Arts generation started")
                 val ollamaPrompt = imagePromptBuilder.build(it)
-                println("prompts for ollama: system: ${ollamaPrompt.systemPrompt} ::: user: ${ollamaPrompt.userPrompt}")
                 val imagePrompt = ollamaConnector.chat(
                     systemPrompt = ollamaPrompt.systemPrompt,
                     userPrompt = ollamaPrompt.userPrompt
                 )
-                println("image prompt: $imagePrompt")
+                println("Image prompt: $imagePrompt")
                 val pngBytes = drawThingsConnector.txt2Img(
                     prompt = imagePrompt,
                     negativePrompt = "blurry, deformed hands, watermark, text",
@@ -71,18 +62,14 @@ class EndGameRepositoryImpl(
                     steps = 20,
                     cfgScale = 5.0,
                 )
-
                 val safeNickname = it.nickname.replace(Regex("[^a-zA-Z0-9а-яА-Я_-]"), "_")
                 val fileName = "${safeNickname}_${System.currentTimeMillis()}.png"
                 val outFile = File(portraitsDir, fileName)
                 outFile.writeBytes(pngBytes)
-
                 val publicUrl = "/portraits/$fileName"
                 endGame = endGame.withSurvivorArt(it.nickname, publicUrl)
             }
-
         }
-
         return endGame
     }
 

@@ -1,6 +1,5 @@
 package com.ntnlbk.data.drawthings
 
-import com.ntnlbk.data.aioutput.Language
 import com.ntnlbk.data.aioutput.model.Prompt
 import com.ntnlbk.domain.model.Player
 
