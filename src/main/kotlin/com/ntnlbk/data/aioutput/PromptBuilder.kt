@@ -36,7 +36,14 @@ class PromptBuilder {
             }
 
             Language.ENGLISH -> {
-
+                appendLine(
+                    "## Description of the Catastrophe and Outside World, Global Survivor Count, " +
+                            "and Bunker (Size, Features, Available Gear, Food Supplies, " +
+                            "and Duration of Stay in the Bunker)"
+                )
+                appendLine("- Catastrophe: ${context.catastropheDescription}")
+                appendLine("- Bunker: ${context.bunkerDescription}")
+                appendLine("- Bunker inventory: ${context.bunkerInventory}")
             }
         }
     }
@@ -66,7 +73,24 @@ class PromptBuilder {
             }
 
             Language.ENGLISH -> {
-
+                appendLine(
+                    "## Surviving Players Description — These are the players who entered the bunker and begin surviving inside." +
+                            "Each player has a described age, profession, hobby, phobia, interesting facts, baggage," +
+                            "health condition, fertility, and so on. Every trait of every player affects the bunker's outcome in one way or another."
+                )
+                appendLine("- Players who entered the bunker: ${context.players.size}. Description of each player: ")
+                context.players.forEachIndexed { index, player ->
+                    appendLine("### ${index + 1}. ${player.nickname}")
+                    appendLine("- Sex and age: ${player.sex.value}, ${player.age.value} years old")
+                    appendLine("- Profession and experience: ${player.profession.value}, ${player.workExperience.value} years of experience")
+                    appendLine("- Health condition: ${player.health.value}, severity: ${player.healthScore.value}%")
+                    appendLine("- Fertility: ${player.biology.value}")
+                    appendLine("- Hobby: ${player.hobby.value}")
+                    appendLine("- Phobia: ${player.phobia.value}")
+                    appendLine("- Baggage: ${player.baggage.value}")
+                    appendLine("- Fact 1: ${player.factOne.value}")
+                    appendLine("- Fact 2: ${player.factTwo.value}")
+                }
             }
         }
     }
