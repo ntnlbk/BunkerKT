@@ -1,9 +1,32 @@
-Give all players at the table new health cards.
-Shuffle the phobia cards of all un-exiled players at the table.
-Swap your profession card with random player of your choice.
-Choose one player; that player loses their baggage card permanently.
-All players must immediately reveal their hobby cards to the group.
-Cancel the next voting round; discussion continues for another 3 minutes without exile.
-Take a new condition card from the deck, keeping the worst aspect or replacing one of your current traits.
-Look at the private trait cards of the player sitting to your left.
-Choose two players to secretly trade their profession cards with each other.
+This card lets you cure any player (including yourself) of any ailment. Now you are completely healthy.
+This card cures infertility, but changes the chosen player's health to a random one.
+You can change any player's profession card (to a new one from the deck).
+Choose a player who must immediately reveal a trait of your choice.
+You can bring any eliminated player back into the game.
+Change the health card of 5 random players to a new one from the deck
+This card changes everyone's phobia card to a new one from the deck.
+Gather all revealed health cards and shuffle them
+The card lets you change the biological traits of any player
+This card lets you gather and shuffle the profession cards
+Take any player's luggage card for yourself. The affected player draws an action card from the deck.
+This card changes any player's health to a random one.
+Gather all revealed phobia cards from non-eliminated players, shuffle, and redeal.
+You can get a second profession from the deck
+Gather all revealed phobia cards from non-eliminated players and shuffle them.
+This card lets you change any player's phobia card to a new one from the deck.
+This card lets you change a chosen trait to a new one from the deck for all players.
+Replace the chosen player's revealed phobia with a new one from the deck.
+This card lets you change the biological trait for all players who have it revealed to a new one from the deck.
+If you have the most votes against you, this card lets you stay in the game for one more round and change everyone's professions to new ones from the deck.
+You can decrease or increase the stage of a disease by 40% for any player (including yourself)
+You can change fact number 2 for all players.
+This action card lets you change everyone's luggage to new luggage from the deck.
+This action card lets you change everyone's profession to a new profession from the deck.
+You can cancel the last played action card.
+This card lets you steal any player's vote and use it in this vote.
+This card gives you the right to link two players of your choice for 2 rounds. If one of them is voted out, the other leaves too.
+This card lets you swap any trait with a player of your choice
+This card lets you change a chosen trait to a new one from the deck for one player
+This card lets you redeal health cards for all players, including yourself.
+This card lets you change the catastrophe to a new one from the deck
+Use this card to reduce the number of spots in the bunker by 1.

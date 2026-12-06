@@ -1,10 +1,43 @@
-Doctor
-Engineer
+Surgeon
 Teacher
-Soldier
-Chef
-Programmer
 Farmer
-Police Officer
+Seamstress
+Cook
+Driller
+Illustrator
+Firefighter
+Midwife
+Zoologist
+Gynecologist
+Programmer
+Military pilot
+Farmer
 Psychologist
-Pilot
+Electrician
+Geologist
+Biologist
+Special forces operator
+Veterinarian
+Soldier
+Hookah master
+Mechanic
+Urologist
+President
+Chemist
+Geneticist
+Webcam model
+Poacher
+Miner
+Private detective
+Medic
+Wedding toastmaster
+Lawyer
+Film director
+Dentist
+Stunt performer
+Cartographer
+Builder
+Pharmacist
+Robotics engineer
+Football player
+Police officer

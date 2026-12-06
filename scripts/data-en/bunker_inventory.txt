@@ -1,13 +1,13 @@
-Additional Information: The bunker was built by prisoners – weapons are available. Recreation room (music / movies). Inventory: Robot psychologist. Set of walkie-talkies.
-Inventory: Recreation room (music / movies), Collection of 20th-century science fiction, Cookbooks.
-Additional Information: Recreation room (music / movies). Inventory: Kerosene lamps and fuel supply – Molotov cocktails can be made. Six-month supply of beer. Area map.
-Inventory: Books on psychology and urology/gynecology (+1 for those who have completed the courses). Video cassette with Gachi clips. First aid and immune system support medications + antibiotics.
-Additional Information: The bunker is inhabited by swarms of rats. In a critical situation, either we become their food or they become ours. Computer room. Books on water purification. Radio with enhanced signal reception.
-Additional Information: Radio room, computer room. Inventory: Library of the Top 100 Movies. Professional farming equipment. Area map.
-Additional Information: Swimming pool and spa. The bunker is inhabited by swarms of rats. In a critical situation, either we become their food or they become ours. First aid and immune system support medications + antibiotics, cookbooks, respirator masks.
-Additional Information: Bible and ancient manuscripts, coffee grinder and a three-year supply of coffee, cookbooks.
-Additional Information: Radio room, bunker controlled by AI, area map, six-month supply of beer, respirator masks.
-Additional Information: Radio room, area map.
-Information: Observation tower for surveying the surrounding area, two sets of universal tools, M4A4 rifles, box of 40 rounds of ammunition.
-Inventory: Books on water purification, set of walkie-talkies, backup pedal-powered electric generator and a large amount of metal, guitar.
-Inventory: Library, room with enhanced radio equipment, collection of maps of the surrounding area from the past 10 years.
+Additional info: The bunker was built by prisoners - weapons are available. Recreation room (music / movies) Inventory: Robot psychologist. Set of walkie-talkies.
+Inventory: Recreation room (music / movies), 20th Century Sci-Fi Collection, Cookbooks
+Additional info: Recreation room (music / movies) Inventory: Kerosene lamps and fuel supply - Molotov cocktails can be made. Half a year's supply of beer. Area map
+Inventory: Books on psychology and urology-gynecology (+1 for those who took courses). VHS tape with gachi clips. First aid and immune support medications + antibiotics
+Additional info: The bunker is infested with hordes of rats. In a critical situation, either we are food for them, or they are for us. Computer room. Books on water purification. Radio with boosted signal reception
+Additional info: Radio room, computer room. Inventory: Library of top 100 movies. Professional farming equipment. Area map
+Additional info: Pool and spa. The bunker is infested with hordes of rats. In a critical situation, either we are food for them, or they are for us. First aid and immune support medications + antibiotics, Cookbooks, Respirator masks
+Additional info: Bible and ancient manuscripts, Coffee grinder and 3-year supply of coffee, Cookbooks
+Additional info: Radio room, The bunker is controlled by AI, Area map, Half a year's supply of beer, Respirator masks
+Additional info: Radio room, Area map
+Info: Watchtower for territory observation, universal toolkit, two M4A4 rifles, box of 40 rounds
+Inventory: Books on water purification, Set of walkie-talkies, Backup pedal-powered electric generator and a pile of metal, Guitar
+Inventory: Library, room with boosted radio, Collection of area maps from the last 10 years.
