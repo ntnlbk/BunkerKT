@@ -17,6 +17,11 @@ const currentUsername = (
 ).trim();
 
 if (roomCode && currentUsername) {
+    Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith('bunker_gameState_') && !key.startsWith(`bunker_gameState_${roomCode}_`)) {
+            localStorage.removeItem(key);
+        }
+    });
     localStorage.setItem('bunker_roomCode', roomCode);
     localStorage.setItem('bunker_playerName', currentUsername);
     sessionStorage.setItem('roomCode', roomCode);
