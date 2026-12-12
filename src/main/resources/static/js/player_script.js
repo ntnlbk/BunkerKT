@@ -1,8 +1,32 @@
-const roomCode = sessionStorage.getItem('roomCode');
-const currentUsername = sessionStorage.getItem('playerName');
+const urlParams = new URLSearchParams(window.location.search);
 
-document.getElementById('headerRoomCode').innerText = roomCode;
-document.getElementById('headerPlayerName').innerText = currentUsername;
+const roomCode = (
+    urlParams.get('room') ||
+    urlParams.get('code') ||
+    localStorage.getItem('bunker_roomCode') ||
+    sessionStorage.getItem('roomCode') ||
+    ''
+).trim();
+
+const currentUsername = (
+    urlParams.get('name') ||
+    urlParams.get('nickname') ||
+    localStorage.getItem('bunker_playerName') ||
+    sessionStorage.getItem('playerName') ||
+    ''
+).trim();
+
+if (roomCode && currentUsername) {
+    localStorage.setItem('bunker_roomCode', roomCode);
+    localStorage.setItem('bunker_playerName', currentUsername);
+    sessionStorage.setItem('roomCode', roomCode);
+    sessionStorage.setItem('playerName', currentUsername);
+} else {
+    window.location.href = '/';
+}
+
+document.getElementById('headerRoomCode').innerText = roomCode || '---';
+document.getElementById('headerPlayerName').innerText = currentUsername || '---';
 
 let gameState = null;
 let selectedVoteTargetNickname = null;
@@ -443,16 +467,20 @@ function renderGameState(state) {
 }
 
 let ws;
+let reconnectTimer = null;
 
 function initWebSocket() {
+    if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+    }
+    if (!roomCode || !currentUsername) return;
+
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    ws = new WebSocket(`${protocol}//${window.location.host}/ws/game/${roomCode}/${encodeURIComponent(currentUsername)}`);
+    ws = new WebSocket(`${protocol}//${window.location.host}/ws/game/${encodeURIComponent(roomCode)}/${encodeURIComponent(currentUsername)}`);
 
     ws.onopen = () => {
-        const readyRequest = {
-            type: "READY_FOR_GAME_START"
-        };
-        ws.send(JSON.stringify(readyRequest));
+        ws.send(JSON.stringify({ type: "READY_FOR_GAME_START" }));
     };
 
     ws.onmessage = (event) => {
@@ -461,7 +489,7 @@ function initWebSocket() {
             hideEndgameOverlay();
             if (data.gameState) {
                 gameState = data.gameState;
-                sessionStorage.setItem('gameState', JSON.stringify(gameState));
+                localStorage.setItem(`bunker_gameState_${roomCode}_${currentUsername}`, JSON.stringify(gameState));
                 renderGameState(gameState);
             }
         } else if (data.type === "ENDGAME_TEXT_SLIDE") {
@@ -471,8 +499,23 @@ function initWebSocket() {
         }
     };
 
-    ws.onclose = () => setTimeout(initWebSocket, 2000);
+    ws.onclose = () => {
+        reconnectTimer = setTimeout(initWebSocket, 2000);
+    };
 }
+
+(function startWebSocketConnection() {
+    try {
+        const cached = localStorage.getItem(`bunker_gameState_${roomCode}_${currentUsername}`);
+        if (cached) {
+            gameState = JSON.parse(cached);
+            renderGameState(gameState);
+        }
+    } catch (_) {}
+
+    initWebSocket();
+})();
+
 let endgameTransitionTimer = null;
 let endgameSequenceToken = 0;
 
@@ -627,7 +670,3 @@ function renderEndgameImageSlide(slide) {
         `
     );
 }
-
-(function startWebSocketConnection() {
-    initWebSocket();
-})();

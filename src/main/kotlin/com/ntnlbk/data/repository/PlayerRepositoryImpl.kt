@@ -1,5 +1,7 @@
 package com.ntnlbk.data.repository
 
+import com.ntnlbk.config.AppConfig
+import com.ntnlbk.config.GameLanguage
 import com.ntnlbk.data.mapper.PlayerTraitMapper
 import com.ntnlbk.data.postgresql.PlayerTraitDao
 import com.ntnlbk.domain.model.Player
@@ -62,7 +64,7 @@ class PlayerRepositoryImpl(
                         18,
                         90,
                         37.0,
-                        12.0
+                        13.0
                     ).toString()
                 )
             }
@@ -528,10 +530,25 @@ class PlayerRepositoryImpl(
     }
 
     private fun getRandomSex(): String {
-        return if (Random().nextBoolean()) "Male" else "Female"
+        return when (AppConfig.language) {
+            GameLanguage.RU -> {
+                if (Random().nextBoolean()) "Мужчина" else "Женщина"
+            }
+
+            GameLanguage.EN -> {
+                if (Random().nextBoolean()) "Male" else "Female"
+            }
+        }
     }
 
     private fun getRandomBiology(): String {
-        return if (Random().nextBoolean()) "Fertile" else "Infertile"
+        return when (AppConfig.language) {
+            GameLanguage.RU -> {
+                if (Random().nextBoolean()) " " else "Бесплодие"
+            }
+            GameLanguage.EN -> {
+                if (Random().nextBoolean()) " " else "Infertile"
+            }
+        }
     }
 }
