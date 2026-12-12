@@ -304,7 +304,7 @@ function renderGameState(state) {
             }
 
             if (!isMe && !traitObj.isOpen) {
-                return `<div class="text-slate-600 italic text-xs py-1 truncate">???</div>`;
+                return `<div class="text-slate-600 italic text-xs py-1 truncate">${fallbackName}?</div>`;
             }
 
             if (isMe) {
@@ -334,7 +334,7 @@ function renderGameState(state) {
 
             const healthTextHtml = canShowHealth
                 ? `<span class="text-white ${isMe ? '' : 'font-medium'} break-words leading-tight" title="${healthObj.value}">${healthObj.value}</span>`
-                : `<span class="text-slate-600 italic leading-tight">???</span>`;
+                : `<span class="text-slate-600 italic leading-tight">Health?</span>`;
 
             const healthEyeLockHtml = (isMe && healthObj)
                 ? (healthObj.isOpen
