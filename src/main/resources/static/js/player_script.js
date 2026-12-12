@@ -1,8 +1,49 @@
-const roomCode = sessionStorage.getItem('roomCode');
-const currentUsername = sessionStorage.getItem('playerName');
+const pathMatch = window.location.pathname.match(/\/lobby\/([^/]+)\/player/);
+const urlParams = new URLSearchParams(window.location.search);
 
-document.getElementById('headerRoomCode').innerText = roomCode;
-document.getElementById('headerPlayerName').innerText = currentUsername;
+let savedWindowData = {};
+try {
+    if (window.name && window.name.startsWith('{')) {
+        savedWindowData = JSON.parse(window.name);
+    }
+} catch (_) {}
+
+const roomCode = (
+    (pathMatch ? decodeURIComponent(pathMatch[1]) : '') ||
+    urlParams.get('room') ||
+    sessionStorage.getItem('roomCode') ||
+    savedWindowData.roomCode ||
+    ''
+).trim();
+
+const currentUsername = (
+    urlParams.get('name') ||
+    urlParams.get('nickname') ||
+    sessionStorage.getItem('playerName') ||
+    savedWindowData.playerName ||
+    ''
+).trim();
+
+if (roomCode && currentUsername) {
+    sessionStorage.setItem('roomCode', roomCode);
+    sessionStorage.setItem('playerName', currentUsername);
+
+    try {
+        window.name = JSON.stringify({ roomCode, playerName: currentUsername });
+    } catch (_) {}
+
+    // Кладем ник в URL без перезагрузки страницы, чтобы при Ctrl+Shift+T / Cmd+Shift+T он сохранился
+    if (!urlParams.get('name') && !urlParams.get('nickname')) {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('name', currentUsername);
+        window.history.replaceState(null, '', nextUrl.toString());
+    }
+} else {
+    window.location.href = '/';
+}
+
+document.getElementById('headerRoomCode').innerText = roomCode || '---';
+document.getElementById('headerPlayerName').innerText = currentUsername || '---';
 
 let gameState = null;
 let selectedVoteTargetNickname = null;
@@ -443,10 +484,17 @@ function renderGameState(state) {
 }
 
 let ws;
+let reconnectTimer = null;
 
 function initWebSocket() {
+    if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+    }
+    if (!roomCode || !currentUsername) return;
+
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    ws = new WebSocket(`${protocol}//${window.location.host}/ws/game/${roomCode}/${encodeURIComponent(currentUsername)}`);
+    ws = new WebSocket(`${protocol}//${window.location.host}/ws/game/${encodeURIComponent(roomCode)}/${encodeURIComponent(currentUsername)}`);
 
     ws.onopen = () => {
         const readyRequest = {
@@ -471,7 +519,9 @@ function initWebSocket() {
         }
     };
 
-    ws.onclose = () => setTimeout(initWebSocket, 2000);
+    ws.onclose = () => {
+        reconnectTimer = setTimeout(initWebSocket, 2000);
+    };
 }
 let endgameTransitionTimer = null;
 let endgameSequenceToken = 0;
